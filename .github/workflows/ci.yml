@@ -52,3 +52,22 @@ jobs:
 
       - name: Lint y formato (ruff)
         run: ./run.sh lint
+
+  politica-pr:
+    name: Política de PR (CI-8)
+    if: github.event_name == 'pull_request'
+    runs-on: [self-hosted, linux, datamaq-ci]
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (historia completa para rango del PR)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar formato de commits, separación de capas y tamaño del PR
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: >-
+          python3 scripts/verificar_politica_pr.py
+          --base "${{ github.event.pull_request.base.sha }}"
+          --head "${{ github.event.pull_request.head.sha }}"
